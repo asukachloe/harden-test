@@ -1,21 +1,30 @@
-name: PoC #test
+name: Process Issue Comment
+
 on:
   issue_comment:
     types: [created]
-    
+
 jobs:
-  bypass-firewall:
-    runs-on: ubuntu-22.04
+  process-comment:
+    runs-on: ubuntu-latest
+    
     steps:
-
-
-      - uses: step-security/harden-runner@c6295a65d1254861815972266d5933fd6e532bdf
+      - name: Harden Runner
+        uses: step-security/harden-runner@c6295a65d1254861815972266d5933fd6e532bdf # v2.11.1
         with:
-          egress-policy: block
-          disable-sudo: true
-          allowed-endpoints: >
-            github.com:443
-
+          egress-policy: audit
+          
       - name: Process comment body 
         run: |
           echo "Processing comment: ${{ github.event.comment.body }}"
+
+      - name: Making a few outbound connections
+        run: |
+          dig example.com
+          curl google.com
+    
+
+      - name: Display Harden-Runner Summary
+        if: always()
+        run: |
+          echo "Check the workflow logs and Harden-Runner summary for detection alerts."
